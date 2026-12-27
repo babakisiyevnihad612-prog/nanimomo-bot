@@ -89,7 +89,11 @@ def tg(method, params):
 
 def find_chat_id():
     try:
-        r = tg("getUpdates", {"limit": 50})
+        me = tg("getMe", {})
+        print("Telegram bot:", "@" + str(me.get("result", {}).get("username")))
+        tg("deleteWebhook", {"drop_pending_updates": False})
+        r = tg("getUpdates", {"limit": 50, "timeout": 0})
+        print("Updates waiting:", len(r.get("result", [])))
         for u in reversed(r.get("result", [])):
             msg = u.get("message") or u.get("channel_post") or {}
             if msg.get("chat", {}).get("id"):
